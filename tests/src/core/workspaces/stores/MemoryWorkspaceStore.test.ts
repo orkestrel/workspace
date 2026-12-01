@@ -16,20 +16,21 @@ import { buildWorkspaceSnapshot, WORKSPACE_STORE_CASES } from '../../../../setup
 // runs those cases against the memory factory and keeps only its TWIN-SPECIFIC blocks: the JSON
 // driver-swap-parity round-trip and the `isWorkspaceSnapshot` read-boundary guard.
 describe('MemoryWorkspaceStore', () => {
-	for (const scenario of WORKSPACE_STORE_CASES) {
-		it(`${scenario.name}`, async () => {
+	it.for(WORKSPACE_STORE_CASES.map((row) => ({ ...row })))(
+		'passes store scenario $name',
+		async (scenario) => {
 			const { actual, expected } = await scenario.probe(
 				createMemoryWorkspaceStore(),
 				buildWorkspaceSnapshot,
 			)
 
 			expect(actual).toEqual(expected)
-		})
-	}
+		},
+	)
 })
 
 describe('MemoryWorkspaceStore — JSON driver-swap parity', () => {
-	it('the retrieved snapshot survives JSON.stringify/parse identically (driver-swap parity)', async () => {
+	it('preserves the retrieved snapshot identically across JSON.stringify and parse', async () => {
 		// After `set`, the retrieved payload must survive a full JSON round-trip — proving it persists
 		// unchanged across ANY JSON / SQLite / IndexedDB backend (the real driver-swap guarantee).
 		const store = createMemoryWorkspaceStore()
@@ -38,7 +39,7 @@ describe('MemoryWorkspaceStore — JSON driver-swap parity', () => {
 		await store.set(snapshot)
 		const got = await store.get(snapshot.id)
 		expect(got).toBeDefined()
-		if (got === undefined) return
+		if (got === undefined) throw new Error('Expected stored workspace snapshot')
 		expect(roundTripJSON(got)).toEqual(got)
 	})
 })

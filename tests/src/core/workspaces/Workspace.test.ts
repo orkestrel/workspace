@@ -488,8 +488,9 @@ describe('Workspace — paths', () => {
 		expect(workspace.file('secret.md')).toBe(files[0])
 	})
 
-	for (const [name, value] of MALFORMED_PATHS) {
-		it(`refuses ${name} as paths for search and replace, changing nothing`, () => {
+	it.for(MALFORMED_PATHS.map(([name, value]) => ({ name, value })))(
+		'refuses $name as paths for search and replace without changing files',
+		({ value }) => {
 			const workspace = createSecretWorkspace()
 			const files = workspace.files()
 
@@ -506,8 +507,8 @@ describe('Workspace — paths', () => {
 				),
 			).toEqual(['PATHS', 'PATHS'])
 			expect(workspace.files().every((file, index) => file === files[index])).toBe(true)
-		})
-	}
+		},
+	)
 })
 
 describe('Workspace — move', () => {
@@ -622,7 +623,7 @@ describe('Workspace — remove / clear', () => {
 })
 
 describe('Workspace — empty batch forms', () => {
-	it('has([]) reports true while changing and emitting nothing', () => {
+	it('reports true for has([]) while changing and emitting nothing', () => {
 		const workspace = createWorkspace()
 		workspace.write('a.ts', 'A')
 		const events = createRecorders<WorkspaceEventMap, 'write' | 'remove' | 'move'>(
@@ -639,7 +640,7 @@ describe('Workspace — empty batch forms', () => {
 		expect(events.remove.count).toBe(0)
 	})
 
-	it('move({}) reports true while changing and emitting nothing', () => {
+	it('reports true for move({}) while changing and emitting nothing', () => {
 		const workspace = createWorkspace()
 		workspace.write('a.ts', 'A')
 		const events = createRecorders<WorkspaceEventMap, 'write' | 'remove' | 'move'>(
@@ -656,7 +657,7 @@ describe('Workspace — empty batch forms', () => {
 		expect(events.remove.count).toBe(0)
 	})
 
-	it('remove([]) reports true while changing and emitting nothing', () => {
+	it('reports true for remove([]) while changing and emitting nothing', () => {
 		const workspace = createWorkspace()
 		workspace.write('a.ts', 'A')
 		const events = createRecorders<WorkspaceEventMap, 'write' | 'remove' | 'move'>(
@@ -796,7 +797,7 @@ describe('Workspace — emitter events + listener isolation', () => {
 		expect(events.remove.count).toBe(0)
 	})
 
-	it('does not emit remove when the path was absent', () => {
+	it('omits remove emission when the path was absent', () => {
 		const workspace = createWorkspace()
 		const events = createRecorders<WorkspaceEventMap, 'remove'>(workspace.emitter, ['remove'])
 

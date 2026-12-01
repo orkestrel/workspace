@@ -20,20 +20,21 @@ import { buildWorkspaceSnapshot, WORKSPACE_STORE_CASES } from '../../../../setup
 // cases against the database factory
 // (over a REAL memory driver) and keeps only its TWIN-SPECIFIC block: the default-driver overload.
 describe('DatabaseWorkspaceStore', () => {
-	for (const scenario of WORKSPACE_STORE_CASES) {
-		it(`${scenario.name}`, async () => {
+	it.for(WORKSPACE_STORE_CASES.map((row) => ({ ...row })))(
+		'passes store scenario $name',
+		async (scenario) => {
 			const { actual, expected } = await scenario.probe(
 				createDatabaseWorkspaceStore(createMemoryDriver()),
 				buildWorkspaceSnapshot,
 			)
 
 			expect(actual).toEqual(expected)
-		})
-	}
+		},
+	)
 })
 
 describe('DatabaseWorkspaceStore — driver overload', () => {
-	it('the same store works over the default memory driver (no explicit driver)', async () => {
+	it('persists and reads snapshots over the default memory driver when omitted', async () => {
 		// The default-driver factory overload (no arg) builds an equivalent memory-backed store, so
 		// the same set → get round-trip holds — the WorkspaceStoreInterface seam is driver-agnostic.
 		const store = createDatabaseWorkspaceStore() // driver defaults to createMemoryDriver()

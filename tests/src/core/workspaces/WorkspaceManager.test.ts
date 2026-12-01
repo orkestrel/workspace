@@ -25,7 +25,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.active).toBeUndefined()
 	})
 
-	it('add() mints a Workspace, stores it, and returns it', () => {
+	it('mints a Workspace, stores it, and returns it from add()', () => {
 		const manager = new WorkspaceManager()
 
 		const workspace = manager.add()
@@ -36,7 +36,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.workspaces()).toEqual([workspace])
 	})
 
-	it('add({ id }) uses the supplied id', () => {
+	it('uses the supplied id when given add({ id })', () => {
 		const manager = new WorkspaceManager()
 
 		const workspace = manager.add({ id: 'fixed' })
@@ -45,7 +45,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.workspace('fixed')).toBe(workspace)
 	})
 
-	it('add() with no id mints a distinct one each time', () => {
+	it('mints a distinct id on each call to add() with no id', () => {
 		const manager = new WorkspaceManager()
 		const a = manager.add()
 		const b = manager.add()
@@ -54,13 +54,13 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.count).toBe(2)
 	})
 
-	it('workspace(id) returns undefined for an unknown id', () => {
+	it('returns undefined from workspace(id) for an unknown id', () => {
 		const manager = new WorkspaceManager()
 
 		expect(manager.workspace('nope')).toBeUndefined()
 	})
 
-	it('workspaces() lists in insertion order', () => {
+	it('lists workspaces in insertion order', () => {
 		const manager = new WorkspaceManager()
 		const a = manager.add({ id: 'a' })
 		const b = manager.add({ id: 'b' })
@@ -69,7 +69,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.workspaces()).toEqual([a, b, c])
 	})
 
-	it('a re-add of the same id OVERWRITES (last write wins)', () => {
+	it('overwrites an existing entry when re-adding the same id', () => {
 		const manager = new WorkspaceManager()
 		const first = manager.add({ id: 'dup' })
 		const second = manager.add({ id: 'dup' })
@@ -79,7 +79,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 		expect(manager.workspace('dup')).not.toBe(first)
 	})
 
-	it('add({ seed }) seats initial files into the created workspace', () => {
+	it('seats initial files into the created workspace with add({ seed })', () => {
 		const manager = new WorkspaceManager()
 		const text = createFile({
 			path: 'a.ts',
@@ -94,7 +94,7 @@ describe('WorkspaceManager — add / accessors / count', () => {
 })
 
 describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
-	it('the FIRST add auto-activates; a later add leaves active unchanged', () => {
+	it('auto-activates on the first add while later adds leave active unchanged', () => {
 		const manager = new WorkspaceManager()
 
 		const first = manager.add({ id: 'a' })
@@ -105,7 +105,7 @@ describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
 		expect(second).not.toBe(first)
 	})
 
-	it('an add activates whenever nothing is active: after the active one is removed, and after clear', () => {
+	it('auto-activates whenever nothing is active after removal or clear', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		manager.add({ id: 'b' })
@@ -120,7 +120,7 @@ describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
 		expect(manager.active).toBe(fresh)
 	})
 
-	it('switch(id) re-points active and returns it', () => {
+	it('re-points active and returns it on switch(id)', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		const b = manager.add({ id: 'b' })
@@ -131,7 +131,7 @@ describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
 		expect(manager.active).toBe(b)
 	})
 
-	it('switch(unknownId) returns undefined and leaves active unchanged', () => {
+	it('returns undefined and leaves active unchanged on switch(unknownId)', () => {
 		const manager = new WorkspaceManager()
 		const a = manager.add({ id: 'a' })
 
@@ -139,7 +139,7 @@ describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
 		expect(manager.active).toBe(a) // unchanged — lenient, no throw
 	})
 
-	it('the active pointer follows a re-add of the active id (live lookup, never stale)', () => {
+	it('follows a re-add of the active id through live lookup', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' }) // active
 		const replacement = manager.add({ id: 'a' }) // overwrite the active id
@@ -149,7 +149,7 @@ describe('WorkspaceManager — active pointer + switch + auto-activate', () => {
 })
 
 describe('WorkspaceManager — remove / clear', () => {
-	it('remove(id) drops one and reports whether any was removed', () => {
+	it('drops one entry on remove(id) and reports whether it was present', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		manager.add({ id: 'b' })
@@ -161,7 +161,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.workspace('b')).toBeDefined()
 	})
 
-	it('remove(ids[]) drops a batch — true only when EVERY id was removed', () => {
+	it('drops a batch on remove(ids[]) returning true only when every id was removed', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		manager.add({ id: 'b' })
@@ -172,7 +172,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.workspaces().map((one) => one.id)).toEqual(['b'])
 	})
 
-	it('remove(ids[]) reports false for one absent id while dropping the registered ones', () => {
+	it('reports false for one absent id in remove(ids[]) while dropping present entries', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		manager.add({ id: 'b' })
@@ -182,7 +182,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.workspaces().map((one) => one.id)).toEqual(['b'])
 	})
 
-	it('remove(ids[]) of only-absent ids returns false', () => {
+	it('returns false on remove(ids[]) of only-absent ids', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 
@@ -190,7 +190,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.count).toBe(1)
 	})
 
-	it('remove(ids[]) of an empty batch returns true and drops nothing', () => {
+	it('returns true and drops nothing on an empty batch remove([])', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 
@@ -199,7 +199,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.workspace('a')).toBeDefined()
 	})
 
-	it('removing the ACTIVE workspace clears active', () => {
+	it('clears active when removing the active workspace', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' }) // auto-active
 		manager.add({ id: 'b' })
@@ -208,7 +208,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.active).toBeUndefined() // the active one was removed
 	})
 
-	it('removing a NON-active workspace leaves active intact', () => {
+	it('leaves active intact when removing a non-active workspace', () => {
 		const manager = new WorkspaceManager()
 		const a = manager.add({ id: 'a' }) // auto-active
 		manager.add({ id: 'b' })
@@ -217,7 +217,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.active).toBe(a) // still pointing at a
 	})
 
-	it('removing the active in a BATCH clears active', () => {
+	it('clears active when removing the active entry in a batch', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' }) // auto-active
 		manager.add({ id: 'b' })
@@ -226,7 +226,7 @@ describe('WorkspaceManager — remove / clear', () => {
 		expect(manager.active).toBeUndefined()
 	})
 
-	it('clear empties the registry and clears active', () => {
+	it('empties the registry and clears active on clear()', () => {
 		const manager = new WorkspaceManager()
 		manager.add({ id: 'a' })
 		manager.add({ id: 'b' })
@@ -257,7 +257,7 @@ describe('WorkspaceManager — remove / clear', () => {
 })
 
 describe('WorkspaceManager — defaults flow into created workspaces, per-add overrides win', () => {
-	it("created workspaces inherit the manager's default on / error listeners", () => {
+	it("inherits the manager's default on and error listeners on created workspaces", () => {
 		const written: string[] = []
 		const manager = new WorkspaceManager({ on: { write: (file) => written.push(file.path) } })
 		const workspace = manager.add()
@@ -268,7 +268,7 @@ describe('WorkspaceManager — defaults flow into created workspaces, per-add ov
 		expect(written).toEqual(['a.ts'])
 	})
 
-	it('a per-add on OVERRIDES the manager default', () => {
+	it('overrides the manager default when a per-add listener is passed', () => {
 		const fromManager: string[] = []
 		const fromAdd: string[] = []
 		const manager = new WorkspaceManager({ on: { write: (file) => fromManager.push(file.path) } })
@@ -282,7 +282,7 @@ describe('WorkspaceManager — defaults flow into created workspaces, per-add ov
 })
 
 describe('WorkspaceManager — created workspaces are independent', () => {
-	it('each workspace has its own files', () => {
+	it('isolates files per workspace instance', () => {
 		const manager = new WorkspaceManager()
 		const a = manager.add({ id: 'a' })
 		const b = manager.add({ id: 'b' })
@@ -316,7 +316,7 @@ describe('createWorkspaceManager', () => {
 })
 
 describe('WorkspaceManager — open / save over a real store', () => {
-	it('open(id) of an ALREADY-registered id activates it WITHOUT hitting the store', async () => {
+	it('activates an already-registered id on open(id) without hitting the store', async () => {
 		// A registry hit short-circuits: the workspace is activated (switched to) and returned, no
 		// store.get. Works even WITHOUT a store (the registry is the live source).
 		const manager = new WorkspaceManager()
@@ -330,13 +330,13 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		expect(manager.count).toBe(2) // nothing new was created
 	})
 
-	it('open(id) of an unknown id with NO store returns undefined (lenient)', async () => {
+	it('returns undefined on open(id) of an unknown id with no store', async () => {
 		const manager = new WorkspaceManager() // no store
 		expect(await manager.open('ghost')).toBeUndefined()
 		expect(manager.active).toBeUndefined()
 	})
 
-	it('open(id) HYDRATES from the store on a registry miss (load → activate), files intact', async () => {
+	it('hydrates files intact from the store on open(id) after a registry miss', async () => {
 		// Persist a workspace with BOTH a text and a binary file through one manager, then open it on
 		// a FRESH manager sharing the same store — the registry-miss → store-load → seed-hydrate path.
 		const store = createMemoryWorkspaceStore()
@@ -358,7 +358,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		const opened = await reader.open('project')
 
 		expect(opened).toBeDefined()
-		if (opened === undefined) return
+		if (opened === undefined) throw new Error('Expected hydrated workspace')
 		// Hydrated + registered + activated.
 		expect(reader.count).toBe(1)
 		expect(reader.active).toBe(opened)
@@ -369,14 +369,14 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		expect(opened.file('icon.png')?.content).toEqual({ base64: 'AAAA', mime: 'image/png' })
 	})
 
-	it('open(id) on a store MISS (id never persisted) returns undefined', async () => {
+	it('returns undefined on open(id) when never persisted in the store', async () => {
 		const store = createMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		expect(await manager.open('never-saved')).toBeUndefined()
 		expect(manager.count).toBe(0)
 	})
 
-	it('open into a NON-EMPTY registry still activates the hydrated workspace', async () => {
+	it('activates the hydrated workspace when opening into a non-empty registry', async () => {
 		// `add` only auto-activates the FIRST workspace, so a hydrating open into a populated registry
 		// must explicitly re-point active to the loaded one.
 		const store = createMemoryWorkspaceStore()
@@ -394,7 +394,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		expect(manager.active).toBe(opened) // re-pointed, not left on 'scratch'
 	})
 
-	it('save(id) persists a registered workspace; a fresh manager over the same store opens it', async () => {
+	it('persists a registered workspace on save(id) so a fresh manager opens it', async () => {
 		const store = createMemoryWorkspaceStore()
 		const author = new WorkspaceManager({ store })
 		const workspace = author.add({ id: 'doc' })
@@ -409,13 +409,13 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		expect(opened?.files()).toEqual(workspace.files())
 	})
 
-	it('save(id) with NO store returns false (a no-op)', async () => {
+	it('returns false on save(id) with no store', async () => {
 		const manager = new WorkspaceManager() // no store
 		manager.add({ id: 'a' })
 		expect(await manager.save('a')).toBe(false)
 	})
 
-	it('save(id) of an UNKNOWN id returns false (a no-op), even with a store', async () => {
+	it('returns false on save(id) of an unknown id even with a store', async () => {
 		const store = createMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		expect(await manager.save('ghost')).toBe(false)
@@ -423,7 +423,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 		expect(await manager.open('ghost')).toBeUndefined()
 	})
 
-	it('save then re-save persists the LATEST snapshot (upsert)', async () => {
+	it('persists the latest snapshot when re-saving the same id', async () => {
 		const store = createMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		const workspace = manager.add({ id: 'live' })
@@ -482,7 +482,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 })
 
 describe('Workspace — snapshot() round-trips (text + binary) through createWorkspaceManager seed', () => {
-	it('snapshot() serializes id + a flat file list, and a seeded workspace re-snapshots equal', () => {
+	it('serializes id and a flat file list on snapshot() so a seeded workspace re-snapshots equal', () => {
 		const manager = new WorkspaceManager()
 		const text = createFile({
 			path: 'a.ts',

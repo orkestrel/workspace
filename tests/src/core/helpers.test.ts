@@ -64,7 +64,7 @@ describe('content derivation', () => {
 		expect(countLines({ base64: 'AAAA', mime: 'image/png' })).toBe(0)
 	})
 
-	it('handles all base64 padding cases and runtime-encoded values', () => {
+	it('computes decoded sizes across base64 padding cases and runtime-encoded values', () => {
 		expect(computeDecodedSize('')).toBe(0)
 		expect(computeDecodedSize('AA')).toBe(1)
 		expect(computeDecodedSize('AAA')).toBe(2)

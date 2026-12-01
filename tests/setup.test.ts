@@ -4,6 +4,10 @@ import {
 	buildWorkspaceSnapshot,
 	createRecordedStore,
 	createSecretWorkspace,
+	imageWorkspace,
+	MALFORMED_PATHS,
+	MapWorkspaceStore,
+	SCOPED_SEARCH_OPTIONS,
 	seen,
 	WORKSPACE_STORE_CASES,
 } from './setup.js'
@@ -66,21 +70,34 @@ describe('WORKSPACE_STORE_CASES', () => {
 		])
 	})
 
-	for (const scenario of WORKSPACE_STORE_CASES) {
-		it(`${scenario.name}`, async () => {
+	it.for(WORKSPACE_STORE_CASES.map((row) => ({ ...row })))(
+		'passes store scenario $name',
+		async (scenario) => {
 			const { actual, expected } = await scenario.probe(
 				createRecordedStore(),
 				buildWorkspaceSnapshot,
 			)
 
 			expect(actual).toEqual(expected)
-		})
-	}
+		},
+	)
 
-	it('took a fresh store for every case it carries', () => {
+	it('receives a fresh store for every case it carries', () => {
 		// Registration order puts this case after the loop, so `seen` holds one entry per case the
 		// table carries. No entry repeats, so no case inherited another case's state.
 		expect(seen.count).toBe(WORKSPACE_STORE_CASES.length)
 		expect(new Set(seen.calls.map(([store]) => store)).size).toBe(seen.count)
+		expect(new MapWorkspaceStore()).toBeInstanceOf(MapWorkspaceStore)
+	})
+})
+
+describe('imageWorkspace, MALFORMED_PATHS, and SCOPED_SEARCH_OPTIONS', () => {
+	it('provides an image workspace and complete path/option test catalogs', () => {
+		const workspace = imageWorkspace()
+
+		expect(workspace.count).toBe(1)
+		expect(workspace.has('icon.png')).toBe(true)
+		expect(MALFORMED_PATHS).toHaveLength(7)
+		expect(SCOPED_SEARCH_OPTIONS).toHaveLength(36)
 	})
 })
