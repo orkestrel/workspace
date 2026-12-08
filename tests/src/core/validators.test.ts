@@ -67,4 +67,122 @@ describe('persistence guards', () => {
 			expect(isWorkspaceSnapshot(value), `hostile value ${index}`).toBe(false)
 		}
 	})
+
+	it('rejects extra enumerable and non-enumerable string keys on file, snapshot, and content', () => {
+		const validFile = {
+			path: 'a.txt',
+			content: { text: 'a', language: 'text' },
+			state: 'created',
+			size: 1,
+			lines: 1,
+		}
+		expect(isFile({ ...validFile, extra: true })).toBe(false)
+		expect(
+			isFile({
+				...validFile,
+				content: { text: 'a', language: 'text', extra: true },
+			}),
+		).toBe(false)
+		expect(
+			isFile({
+				path: 'a.png',
+				content: { base64: 'AA==', mime: 'image/png', extra: true },
+				state: 'created',
+				size: 1,
+				lines: 0,
+			}),
+		).toBe(false)
+		expect(isWorkspaceSnapshot({ id: 'work', files: [validFile], extra: true })).toBe(false)
+		expect(isWorkspaceSnapshot({ id: 'work', files: [{ ...validFile, extra: true }] })).toBe(false)
+
+		const hiddenFile = Object.defineProperty({ ...validFile }, 'hidden', {
+			value: true,
+			enumerable: false,
+		})
+		const hiddenContent = Object.defineProperty({ text: 'a', language: 'text' }, 'hidden', {
+			value: true,
+			enumerable: false,
+		})
+		const hiddenBinary = Object.defineProperty({ base64: 'AA==', mime: 'image/png' }, 'hidden', {
+			value: true,
+			enumerable: false,
+		})
+		const hiddenSnapshot = Object.defineProperty({ id: 'work', files: [validFile] }, 'hidden', {
+			value: true,
+			enumerable: false,
+		})
+		expect(isFile(hiddenFile)).toBe(false)
+		expect(isFile({ ...validFile, content: hiddenContent })).toBe(false)
+		expect(isFile({ ...validFile, content: hiddenBinary })).toBe(false)
+		expect(isWorkspaceSnapshot(hiddenSnapshot)).toBe(false)
+	})
+
+	it('ignores own symbol keys for JSON fidelity while enforcing own string keys', () => {
+		const marker = Symbol('marker')
+		const fileWithSymbol = {
+			path: 'a.txt',
+			content: { text: 'a', language: 'text', [marker]: 1 },
+			state: 'created',
+			size: 1,
+			lines: 1,
+			[marker]: 2,
+		}
+		expect(isFile(fileWithSymbol)).toBe(true)
+		expect(isWorkspaceSnapshot({ id: 'work', files: [fileWithSymbol], [marker]: 3 })).toBe(true)
+	})
+
+	it('rejects empty path and id strings', () => {
+		const emptyPathFile = {
+			path: '',
+			content: { text: '', language: 'text' },
+			state: 'created',
+			size: 0,
+			lines: 0,
+		}
+		expect(isFile(emptyPathFile)).toBe(false)
+		expect(isWorkspaceSnapshot({ id: 'work', files: [emptyPathFile] })).toBe(false)
+		expect(isWorkspaceSnapshot({ id: '', files: [] })).toBe(false)
+	})
+
+	it('rejects mixed text and binary content fields', () => {
+		const mixedFile = {
+			path: 'a.txt',
+			content: { text: 'a', language: 'text', base64: 'AA==', mime: 'image/png' },
+			state: 'created',
+			size: 1,
+			lines: 1,
+		}
+		expect(isFile(mixedFile)).toBe(false)
+		expect(isWorkspaceSnapshot({ id: 'work', files: [mixedFile] })).toBe(false)
+	})
+
+	it('rejects negative, fractional, NaN, and infinite size or lines', () => {
+		for (const bad of [
+			-1,
+			-0.5,
+			1.5,
+			Number.NaN,
+			Number.POSITIVE_INFINITY,
+			Number.NEGATIVE_INFINITY,
+		]) {
+			const badSize = {
+				path: 'a.txt',
+				content: { text: 'a', language: 'text' },
+				state: 'created',
+				size: bad,
+				lines: 1,
+			}
+			const badLines = {
+				path: 'a.txt',
+				content: { text: 'a', language: 'text' },
+				state: 'created',
+				size: 1,
+				lines: bad,
+			}
+			expect(isFile(badSize)).toBe(false)
+			expect(isFile(badLines)).toBe(false)
+			expect(isWorkspaceSnapshot({ id: 'work', files: [badSize] })).toBe(false)
+			expect(isWorkspaceSnapshot({ id: 'work', files: [badLines] })).toBe(false)
+		}
+	})
 })
