@@ -1,7 +1,7 @@
 import {
 	createBinaryContent,
 	createFile,
-	createMemoryWorkspaceStore,
+	createInMemoryWorkspaceStore,
 	createTextContent,
 	createWorkspaceManager,
 	Workspace,
@@ -339,7 +339,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	it('hydrates files intact from the store on open(id) after a registry miss', async () => {
 		// Persist a workspace with BOTH a text and a binary file through one manager, then open it on
 		// a FRESH manager sharing the same store — the registry-miss → store-load → seed-hydrate path.
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const author = new WorkspaceManager({ store })
 		const original = author.add({ id: 'project' })
 		original.write('src/main.ts', 'const x = 1')
@@ -370,7 +370,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('returns undefined on open(id) when never persisted in the store', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		expect(await manager.open('never-saved')).toBeUndefined()
 		expect(manager.count).toBe(0)
@@ -379,7 +379,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	it('activates the hydrated workspace when opening into a non-empty registry', async () => {
 		// `add` only auto-activates the FIRST workspace, so a hydrating open into a populated registry
 		// must explicitly re-point active to the loaded one.
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const author = new WorkspaceManager({ store })
 		const saved = author.add({ id: 'stored' })
 		saved.write('a.txt', 'hello')
@@ -395,7 +395,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('persists a registered workspace on save(id) so a fresh manager opens it', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const author = new WorkspaceManager({ store })
 		const workspace = author.add({ id: 'doc' })
 		workspace.write('notes.md', '# Title')
@@ -416,7 +416,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('returns false on save(id) of an unknown id even with a store', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		expect(await manager.save('ghost')).toBe(false)
 		// Nothing was written — opening it back finds nothing.
@@ -424,7 +424,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('persists the latest snapshot when re-saving the same id', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		const workspace = manager.add({ id: 'live' })
 		workspace.write('a.txt', 'v1')
@@ -442,7 +442,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('keeps a stored snapshot when its live workspace leaves the registry', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const manager = new WorkspaceManager({ store })
 		const workspace = manager.add({ id: 'durable' })
 		workspace.write('a.txt', 'saved')
@@ -454,7 +454,7 @@ describe('WorkspaceManager — open / save over a real store', () => {
 	})
 
 	it('preserves padded and unpadded binary sizes and stored state through save/open', async () => {
-		const store = createMemoryWorkspaceStore()
+		const store = createInMemoryWorkspaceStore()
 		const author = new WorkspaceManager({ store })
 		const padded = createFile({
 			path: 'padded.bin',

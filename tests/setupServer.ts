@@ -10,7 +10,7 @@ import { readMatrix } from '@orkestrel/test/server'
 import {
 	createBinaryContent,
 	createFile,
-	createMemoryWorkspaceStore,
+	createInMemoryWorkspaceStore,
 	createTextContent,
 	createWorkspace,
 	createWorkspaceManager,
@@ -452,7 +452,7 @@ function observeManagerState(manager: WorkspaceManagerInterface): ManagerLifecyc
 
 /** Owns the arranged manager, real memory store, and observed outcome for one `WorkspaceManager` transition. */
 export class ManagerScenarioContext {
-	readonly #store: WorkspaceStoreInterface = createMemoryWorkspaceStore()
+	readonly #store: WorkspaceStoreInterface = createInMemoryWorkspaceStore()
 	readonly #manager: WorkspaceManagerInterface
 	#from: ManagerLifecycleState = 'empty'
 	#event: ManagerLifecycleEvent = 'add'

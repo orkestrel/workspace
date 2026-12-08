@@ -2,20 +2,20 @@ import type { WorkspaceSnapshotRow } from '@src/core'
 import type { TableInterface } from '@orkestrel/database'
 import { createDatabaseWorkspaceStore, DatabaseWorkspaceStore } from '@src/core'
 import { rawShape, stringShape } from '@orkestrel/contract'
-import { createDatabase, createMemoryDriver } from '@orkestrel/database'
+import { createDatabase, createInMemoryDriver } from '@orkestrel/database'
 import { describe, expect, it } from 'vitest'
 import { buildWorkspaceSnapshot, WORKSPACE_STORE_CASES } from '../../../../setup.js'
 
 // src/core/workspaces/stores/DatabaseWorkspaceStore.ts — the durable, driver-pluggable twin
-// of the plain-Map MemoryWorkspaceStore behind the WorkspaceStoreInterface seam (get / set / delete,
+// of the plain-Map InMemoryWorkspaceStore behind the WorkspaceStoreInterface seam (get / set / delete,
 // async, keyed by a snapshot's own id). It persists the WorkspaceSnapshot as ONE OPAQUE JSON column
-// over a `workspaces` table (driver default = createMemoryDriver), narrowing the column back to a
+// over a `workspaces` table (driver default = createInMemoryDriver), narrowing the column back to a
 // WorkspaceSnapshot on `get` (the boundary narrow). Exercised over a REAL memory driver, with
 // REAL WorkspaceSnapshot values — real data, no mocks — a real Workspace's text file (minted by the
 // edit surface) plus a BINARY file (the only way to seat one is `createFile`).
 
 // The shared `WorkspaceStoreInterface` contract cases (round-trip / upsert / delete & absent /
-// two-ids-coexist) plus the real `buildWorkspaceSnapshot` fixture drive MemoryWorkspaceStore and
+// two-ids-coexist) plus the real `buildWorkspaceSnapshot` fixture drive InMemoryWorkspaceStore and
 // DatabaseWorkspaceStore alike: the shared battery lives in tests/setup.ts. This file runs those
 // cases against the database factory
 // (over a REAL memory driver) and keeps only its TWIN-SPECIFIC block: the default-driver overload.
@@ -24,7 +24,7 @@ describe('DatabaseWorkspaceStore', () => {
 		'passes store scenario $name',
 		async (scenario) => {
 			const { actual, expected } = await scenario.probe(
-				createDatabaseWorkspaceStore(createMemoryDriver()),
+				createDatabaseWorkspaceStore(createInMemoryDriver()),
 				buildWorkspaceSnapshot,
 			)
 
@@ -37,7 +37,7 @@ describe('DatabaseWorkspaceStore — driver overload', () => {
 	it('persists and reads snapshots over the default memory driver when omitted', async () => {
 		// The default-driver factory overload (no arg) builds an equivalent memory-backed store, so
 		// the same set → get round-trip holds — the WorkspaceStoreInterface seam is driver-agnostic.
-		const store = createDatabaseWorkspaceStore() // driver defaults to createMemoryDriver()
+		const store = createDatabaseWorkspaceStore() // driver defaults to createInMemoryDriver()
 		const snapshot = buildWorkspaceSnapshot()
 
 		await store.set(snapshot)
@@ -48,7 +48,7 @@ describe('DatabaseWorkspaceStore — driver overload', () => {
 describe('DatabaseWorkspaceStore — invalid stored rows', () => {
 	it('returns undefined for snapshots with invalid state or MIME literals', async () => {
 		const database = createDatabase({
-			driver: createMemoryDriver(),
+			driver: createInMemoryDriver(),
 			tables: { workspaces: { id: stringShape(), snapshot: rawShape({}) } },
 		})
 		const table: TableInterface<WorkspaceSnapshotRow> = database.table('workspaces')

@@ -13,12 +13,12 @@ import type {
 } from './types.js'
 import type { DriverInterface, TableInterface } from '@orkestrel/database'
 import { rawShape, stringShape } from '@orkestrel/contract'
-import { createDatabase, createMemoryDriver } from '@orkestrel/database'
+import { createDatabase, createInMemoryDriver } from '@orkestrel/database'
 import { computeSize, countLines } from './helpers.js'
 import { Workspace } from './workspaces/Workspace.js'
 import { WorkspaceManager } from './workspaces/WorkspaceManager.js'
 import { DatabaseWorkspaceStore } from './workspaces/stores/DatabaseWorkspaceStore.js'
-import { MemoryWorkspaceStore } from './workspaces/stores/MemoryWorkspaceStore.js'
+import { InMemoryWorkspaceStore } from './workspaces/stores/InMemoryWorkspaceStore.js'
 
 /**
  * Creates an immutable file with derived size and line counts.
@@ -127,13 +127,13 @@ export function createWorkspace(options?: WorkspaceOptions): WorkspaceInterface 
  *
  * @example
  * ```ts
- * import { createMemoryWorkspaceStore } from '@orkestrel/workspace'
+ * import { createInMemoryWorkspaceStore } from '@orkestrel/workspace'
  *
- * const store = createMemoryWorkspaceStore()
+ * const store = createInMemoryWorkspaceStore()
  * ```
  */
-export function createMemoryWorkspaceStore(): WorkspaceStoreInterface {
-	return new MemoryWorkspaceStore()
+export function createInMemoryWorkspaceStore(): WorkspaceStoreInterface {
+	return new InMemoryWorkspaceStore()
 }
 
 /**
@@ -151,7 +151,7 @@ export function createMemoryWorkspaceStore(): WorkspaceStoreInterface {
  * ```
  */
 export function createDatabaseWorkspaceStore(
-	driver: DriverInterface = createMemoryDriver(),
+	driver: DriverInterface = createInMemoryDriver(),
 ): WorkspaceStoreInterface {
 	const columns = { id: stringShape(), snapshot: rawShape({}) }
 	const database = createDatabase({ driver, tables: { workspaces: columns } })

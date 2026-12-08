@@ -44,7 +44,7 @@ await new GuideCommand({
 		createBinaryContent,
 		createDatabaseWorkspaceStore,
 		createFile,
-		createMemoryWorkspaceStore,
+		createInMemoryWorkspaceStore,
 		createTextContent,
 		createWorkspace,
 		createWorkspaceManager,
@@ -305,7 +305,7 @@ await new GuideCommand({
 		})
 
 		it('verifies lenient save and open alongside durable store round trips', async () => {
-			const store = createMemoryWorkspaceStore()
+			const store = createInMemoryWorkspaceStore()
 			const manager = createWorkspaceManager({ store })
 
 			const project = manager.add({ id: 'project' })

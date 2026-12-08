@@ -14,11 +14,11 @@ import { isWorkspaceSnapshot } from '../../validators.js'
  * @example
  * ```ts
  * import { rawShape, stringShape } from '@orkestrel/contract'
- * import { createDatabase, createMemoryDriver } from '@orkestrel/database'
+ * import { createDatabase, createInMemoryDriver } from '@orkestrel/database'
  * import { DatabaseWorkspaceStore } from '@orkestrel/workspace'
  *
  * const database = createDatabase({
- * 	driver: createMemoryDriver(),
+ * 	driver: createInMemoryDriver(),
  * 	tables: { workspaces: { id: stringShape(), snapshot: rawShape({}) } },
  * })
  * const store = new DatabaseWorkspaceStore(database.table('workspaces'))

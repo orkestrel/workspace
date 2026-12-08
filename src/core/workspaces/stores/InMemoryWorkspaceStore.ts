@@ -5,12 +5,12 @@ import type { WorkspaceSnapshot, WorkspaceStoreInterface } from '../../types.js'
  *
  * @example
  * ```ts
- * import { MemoryWorkspaceStore } from '@orkestrel/workspace'
+ * import { InMemoryWorkspaceStore } from '@orkestrel/workspace'
  *
- * const store = new MemoryWorkspaceStore()
+ * const store = new InMemoryWorkspaceStore()
  * ```
  */
-export class MemoryWorkspaceStore implements WorkspaceStoreInterface {
+export class InMemoryWorkspaceStore implements WorkspaceStoreInterface {
 	readonly #snapshots = new Map<string, WorkspaceSnapshot>()
 
 	get(id: string): Promise<WorkspaceSnapshot | undefined> {
