@@ -218,6 +218,22 @@ work each form.
 | `set`    | `Promise<void>`                           | Inserts or replaces a snapshot under its own identifier. |
 | `delete` | `Promise<void>`                           | Deletes a snapshot when present.                         |
 
+#### `InMemoryWorkspaceStore`
+
+| Method   | Returns                                   | Summary                                                                  |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------ |
+| `get`    | `Promise<WorkspaceSnapshot \| undefined>` | Resolves a snapshot from the in-memory map by workspace id.              |
+| `set`    | `Promise<void>`                           | Stores or replaces a snapshot in the in-memory map under its identifier. |
+| `delete` | `Promise<void>`                           | Deletes a snapshot from the in-memory map when present.                  |
+
+#### `DatabaseWorkspaceStore`
+
+| Method   | Returns                                   | Summary                                                                  |
+| -------- | ----------------------------------------- | ------------------------------------------------------------------------ |
+| `get`    | `Promise<WorkspaceSnapshot \| undefined>` | Reads a row from the database table and narrows its snapshot when valid. |
+| `set`    | `Promise<void>`                           | Writes or replaces a workspace snapshot row in the database table.       |
+| `delete` | `Promise<void>`                           | Removes a workspace snapshot row from the database table when present.   |
+
 ## Files and content
 
 A file is a frozen value: a `path`, its `content`, a `state`, and the derived `size` and `lines`.
