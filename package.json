@@ -1,6 +1,6 @@
 {
 	"name": "@orkestrel/workspace",
-	"version": "0.0.26",
+	"version": "0.0.27",
 	"description": "A virtual file workspace for the @orkestrel line — path-keyed immutable files, an edit and search surface, registries with an active pointer, and pluggable snapshot stores. Part of the @orkestrel line.",
 	"keywords": [
 		"edit",
@@ -70,9 +70,9 @@
 		"test:tree": "vitest run --config vite.config.ts --no-cache --project tree"
 	},
 	"dependencies": {
-		"@orkestrel/contract": "^0.0.29",
-		"@orkestrel/database": "^0.0.34",
-		"@orkestrel/emitter": "^0.0.21"
+		"@orkestrel/contract": "^0.0.30",
+		"@orkestrel/database": "^0.0.35",
+		"@orkestrel/emitter": "^0.0.22"
 	},
 	"devDependencies": {
 		"@microsoft/api-extractor": "^7.61.0",
