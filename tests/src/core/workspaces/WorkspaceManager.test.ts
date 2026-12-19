@@ -1,3 +1,5 @@
+import type { WorkspaceSnapshot } from '@src/core'
+import { DeferredWorkspaceStore } from '../../../setup.js'
 import {
 	createBinaryContent,
 	createFile,
@@ -509,5 +511,61 @@ describe('Workspace — snapshot() round-trips (text + binary) through createWor
 			seed: snapshot.files,
 		})
 		expect(rehydrated.snapshot()).toEqual(snapshot)
+	})
+})
+
+describe('WorkspaceManager — concurrent open races', () => {
+	it('returns the identical live workspace across concurrent open calls', async () => {
+		const gate = Promise.withResolvers<WorkspaceSnapshot | undefined>()
+		const manager = new WorkspaceManager({ store: new DeferredWorkspaceStore(gate.promise) })
+
+		const firstCall = manager.open('p')
+		const secondCall = manager.open('p')
+		gate.resolve({
+			id: 'p',
+			files: [createFile({ path: 'a.txt', content: createTextContent('v1', 'text') })],
+		})
+		const [first, second] = await Promise.all([firstCall, secondCall])
+
+		expect(first).toBeDefined()
+		expect(first).toBe(second)
+		expect(manager.workspace('p')).toBe(first)
+		expect(manager.active).toBe(first)
+		expect(first?.emitter.destroyed).toBe(false)
+	})
+
+	it('preserves a live workspace added while open is awaiting the store', async () => {
+		const gate = Promise.withResolvers<WorkspaceSnapshot | undefined>()
+		const manager = new WorkspaceManager({ store: new DeferredWorkspaceStore(gate.promise) })
+
+		const opening = manager.open('p')
+		const live = manager.add({ id: 'p' })
+		live.write('live.txt', 'keep')
+		gate.resolve({
+			id: 'p',
+			files: [createFile({ path: 'old.txt', content: createTextContent('stale', 'text') })],
+		})
+		const opened = await opening
+
+		expect(opened).toBe(live)
+		expect(live.read('live.txt')).toBe('keep')
+		expect(manager.active).toBe(live)
+	})
+
+	it('leaves the registry empty when clear runs while open awaits the store', async () => {
+		const gate = Promise.withResolvers<WorkspaceSnapshot | undefined>()
+		const manager = new WorkspaceManager({ store: new DeferredWorkspaceStore(gate.promise) })
+
+		const opening = manager.open('p')
+		manager.clear()
+		gate.resolve({
+			id: 'p',
+			files: [createFile({ path: 'stale.txt', content: createTextContent('stale', 'text') })],
+		})
+		const opened = await opening
+
+		expect(opened).toBeUndefined()
+		expect(manager.count).toBe(0)
+		expect(manager.active).toBeUndefined()
 	})
 })

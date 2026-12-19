@@ -29,6 +29,7 @@ import { Workspace } from './Workspace.js'
 export class WorkspaceManager implements WorkspaceManagerInterface {
 	readonly #workspaces = new Map<string, WorkspaceInterface>()
 	#active: string | undefined
+	#epoch = 0
 	readonly #on: EmitterHooks<WorkspaceEventMap> | undefined
 	readonly #error: EmitterErrorHandler | undefined
 	readonly #store: WorkspaceStoreInterface | undefined
@@ -88,8 +89,15 @@ export class WorkspaceManager implements WorkspaceManagerInterface {
 			return existing
 		}
 		if (this.#store === undefined) return undefined
+		const epoch = this.#epoch
 		const snapshot = await this.#store.get(id)
+		if (this.#epoch !== epoch) return undefined
 		if (snapshot === undefined) return undefined
+		const mounted = this.#workspaces.get(id)
+		if (mounted !== undefined) {
+			this.#active = id
+			return mounted
+		}
 		const workspace = this.add({ id, seed: snapshot.files })
 		this.#active = workspace.id
 		return workspace
@@ -112,6 +120,7 @@ export class WorkspaceManager implements WorkspaceManagerInterface {
 	}
 
 	clear(): void {
+		this.#epoch += 1
 		for (const workspace of this.#workspaces.values()) workspace.destroy()
 		this.#workspaces.clear()
 		this.#active = undefined

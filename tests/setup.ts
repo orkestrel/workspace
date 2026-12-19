@@ -189,3 +189,23 @@ export const SCOPED_SEARCH_OPTIONS: readonly SearchOptions[] = Object.freeze(
 		),
 	),
 )
+
+/** Serves a caller-controlled promise from `get` so tests can interleave concurrent `open` calls. */
+export class DeferredWorkspaceStore implements WorkspaceStoreInterface {
+	readonly #pending: Promise<WorkspaceSnapshot | undefined>
+
+	constructor(pending: Promise<WorkspaceSnapshot | undefined>) {
+		this.#pending = pending
+	}
+
+	/** Returns the deferred snapshot promise supplied at construction. */
+	get(): Promise<WorkspaceSnapshot | undefined> {
+		return this.#pending
+	}
+
+	/** Accepts writes as a no-op for read-interleaving tests. */
+	async set(): Promise<void> {}
+
+	/** Accepts deletes as a no-op for read-interleaving tests. */
+	async delete(): Promise<void> {}
+}

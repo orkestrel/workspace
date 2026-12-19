@@ -4,6 +4,7 @@ import {
 	buildWorkspaceSnapshot,
 	createRecordedStore,
 	createSecretWorkspace,
+	DeferredWorkspaceStore,
 	imageWorkspace,
 	MALFORMED_PATHS,
 	MapWorkspaceStore,
@@ -99,5 +100,16 @@ describe('imageWorkspace, MALFORMED_PATHS, and SCOPED_SEARCH_OPTIONS', () => {
 		expect(workspace.has('icon.png')).toBe(true)
 		expect(MALFORMED_PATHS).toHaveLength(7)
 		expect(SCOPED_SEARCH_OPTIONS).toHaveLength(36)
+	})
+})
+
+describe('DeferredWorkspaceStore', () => {
+	it('returns the supplied promise from get and accepts set and delete calls', async () => {
+		const snapshot = buildWorkspaceSnapshot('deferred')
+		const store = new DeferredWorkspaceStore(Promise.resolve(snapshot))
+
+		await expect(store.get()).resolves.toEqual(snapshot)
+		await expect(store.set()).resolves.toBeUndefined()
+		await expect(store.delete()).resolves.toBeUndefined()
 	})
 })
