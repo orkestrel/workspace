@@ -1,10 +1,11 @@
-import type { Matrix, MatrixCase, StateScenario, StateTransition } from '@orkestrel/test'
+import type { Matrix, MatrixCase, StateScenario, StateTransition, TLACase } from '@orkestrel/test'
 import type {
 	WorkspaceInterface,
 	WorkspaceManagerInterface,
 	WorkspaceStoreInterface,
 } from '@src/core'
 import { readFileSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
 import { filterMatrixDistinct, parseMatrix, resolveMatrix, resolveRoot } from '@orkestrel/test'
 import { readMatrix } from '@orkestrel/test/server'
 import {
@@ -22,6 +23,10 @@ import {
 } from '@src/core'
 
 const WORKSPACE_ROOT = resolveRoot(import.meta)
+/** Holds the package root directory path anchored from `tests/setupServer.ts`. */
+export const PACKAGE_ROOT: string = fileURLToPath(WORKSPACE_ROOT)
+/** Holds the TLA-ts fixtures directory path under `tests/fixtures/tla`. */
+export const TLA_DIRECTORY: string = fileURLToPath(new URL('tests/fixtures/tla', WORKSPACE_ROOT))
 const MATRIX_DIRECTORY = new URL('tests/fixtures/matrices/', WORKSPACE_ROOT)
 const WORKSPACE_MATRIX_FILE = new URL('tests/fixtures/matrices/workspace.md', WORKSPACE_ROOT)
 const MANAGER_MATRIX_FILE = new URL('tests/fixtures/matrices/manager.md', WORKSPACE_ROOT)
@@ -633,3 +638,41 @@ export function appendRawManagerMatrixRow(
 		.filter((line) => !dropIds.some((id) => line.startsWith(`| ${id} `)))
 	return parseMatrix('manager', `${lines.join('\n')}\n${rawLine}\n`)
 }
+
+/** Declares the bounded TLA-ts concurrency models verified by `tests/tree.test.ts`. */
+export const TLA_CASES: readonly TLACase[] = Object.freeze([
+	Object.freeze({
+		name: 'workspaceManagerOpen',
+		subjects: Object.freeze(['src/core/workspaces/WorkspaceManager.ts']),
+		deadlock: false,
+		invariants: Object.freeze([
+			'noDuplicateInstanceOnConcurrentOpen',
+			'noOverwriteLiveAddOnOpen',
+			'noResurrectAfterClear',
+			'activeAlwaysRegistered',
+		]),
+		states: 256,
+		controls: Object.freeze([
+			Object.freeze({
+				target: 'noDuplicateInstanceOnConcurrentOpen',
+				from: "\t\tif (state.mounted === 'second') return\n\t\tstate.mounted = 'first'",
+				to: "\t\tstate.mounted = 'first'",
+			}),
+			Object.freeze({
+				target: 'noOverwriteLiveAddOnOpen',
+				from: "\t\tif (state.mounted === 'add') return\n\t\tif (state.mounted === 'second') return",
+				to: "\t\tif (state.mounted === 'second') return",
+			}),
+			Object.freeze({
+				target: 'noResurrectAfterClear',
+				from: "\t\tif (state.openFirstEpoch !== state.epoch) return\n\t\tif (state.mounted === 'add') return",
+				to: "\t\tif (state.mounted === 'add') return",
+			}),
+			Object.freeze({
+				target: 'activeAlwaysRegistered',
+				from: '\tstate.openCount = 0\n\tstate.active = false',
+				to: '\tstate.openCount = 0',
+			}),
+		]),
+	}),
+])

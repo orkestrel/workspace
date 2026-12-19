@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { scanMatrix } from '@orkestrel/test'
 import { describe, expect, it } from 'vitest'
 import {
@@ -16,8 +17,11 @@ import {
 	MANAGER_SPOKEN_RULES,
 	MANAGER_STATES,
 	ManagerScenarioContext,
+	PACKAGE_ROOT,
 	readManagerMatrix,
 	readWorkspaceMatrix,
+	TLA_CASES,
+	TLA_DIRECTORY,
 	WORKSPACE_OPERATIONS,
 	WORKSPACE_OUTCOMES,
 	WORKSPACE_SPOKEN_RULES,
@@ -59,5 +63,18 @@ describe('Workspace and WorkspaceManager matrix setup helpers', () => {
 		)
 		expect(extraWorkspace.rows.length).toBeGreaterThan(workspaceMatrix.rows.length)
 		expect(extraManager.rows.length).toBeGreaterThan(managerMatrix.rows.length)
+	})
+})
+
+describe('TLA_CASES', () => {
+	it('freezes TLA_CASES with one control per invariant and resolves existing fixture directories', () => {
+		expect(Object.isFrozen(TLA_CASES)).toBe(true)
+		expect(existsSync(PACKAGE_ROOT)).toBe(true)
+		expect(existsSync(TLA_DIRECTORY)).toBe(true)
+		expect(TLA_DIRECTORY.endsWith('tla')).toBe(true)
+		expect(TLA_CASES.map((entry) => entry.name)).toStrictEqual(['workspaceManagerOpen'])
+		for (const entry of TLA_CASES) {
+			expect(entry.controls.map((control) => control.target)).toStrictEqual([...entry.invariants])
+		}
 	})
 })
