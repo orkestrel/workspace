@@ -6,7 +6,13 @@ import type {
 } from '@src/core'
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
-import { filterMatrixDistinct, parseMatrix, resolveMatrix, resolveRoot } from '@orkestrel/test'
+import {
+	buildMatrixTransitions,
+	filterMatrixDistinct,
+	parseMatrix,
+	resolveMatrix,
+	resolveRoot,
+} from '@orkestrel/test'
 import { readMatrix } from '@orkestrel/test/server'
 import {
 	createBinaryContent,
@@ -393,10 +399,14 @@ export function appendRawWorkspaceMatrixRow(
 }
 
 /** Lists all lifecycle states modeled for `WorkspaceManager`. */
-export const MANAGER_STATES: readonly string[] = Object.freeze(['empty', 'active', 'detached'])
+export const MANAGER_STATES: readonly ManagerLifecycleState[] = Object.freeze([
+	'empty',
+	'active',
+	'detached',
+])
 
 /** Lists all lifecycle operations modeled for `WorkspaceManager`. */
-export const MANAGER_OPERATIONS: readonly string[] = Object.freeze([
+export const MANAGER_OPERATIONS: readonly ManagerLifecycleEvent[] = Object.freeze([
 	'add',
 	'switchKnown',
 	'openStored',
@@ -545,44 +555,11 @@ export function readManagerMatrix(): Matrix {
 	return readMatrix(MATRIX_DIRECTORY, 'manager')
 }
 
-function narrowManagerState(value: string): ManagerLifecycleState {
-	if (value === 'empty' || value === 'active' || value === 'detached') return value
-	throw new Error(`Invalid manager state: ${value}`)
-}
-
-function narrowManagerEvent(value: string): ManagerLifecycleEvent {
-	if (
-		value === 'add' ||
-		value === 'switchKnown' ||
-		value === 'openStored' ||
-		value === 'openUnknown' ||
-		value === 'saveKnown' ||
-		value === 'removeActive' ||
-		value === 'clear'
-	) {
-		return value
-	}
-	throw new Error(`Invalid manager event: ${value}`)
-}
-
 /** Builds typed `StateTransition` records for all 21 `WorkspaceManager` `(from × event)` cells. */
 export function buildManagerTransitions(): ReadonlyArray<
 	StateTransition<ManagerLifecycleState, ManagerLifecycleEvent>
 > {
-	const matrix = readManagerMatrix()
-	return MANAGER_STATES.flatMap((fromValue) =>
-		MANAGER_OPERATIONS.map((eventValue) => {
-			const from = narrowManagerState(fromValue)
-			const event = narrowManagerEvent(eventValue)
-			const resolved = resolveMatrix(matrix, { from, event }, 'today')
-			return {
-				name: `${from} --(${event})--> ${String(resolved.to)}`,
-				from,
-				event,
-				to: narrowManagerState(String(resolved.to)),
-			}
-		}),
-	)
+	return buildMatrixTransitions(readManagerMatrix(), MANAGER_STATES, MANAGER_OPERATIONS, 'today')
 }
 
 /** Builds executable `StateScenario` records covering all 21 `WorkspaceManager` transitions. */
