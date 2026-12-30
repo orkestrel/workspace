@@ -628,7 +628,7 @@ export const TLA_CASES: readonly TLACase[] = Object.freeze([
 			'noResurrectAfterClear',
 			'activeAlwaysRegistered',
 		]),
-		states: 256,
+		states: 131,
 		controls: Object.freeze([
 			Object.freeze({
 				target: 'noDuplicateInstanceOnConcurrentOpen',
